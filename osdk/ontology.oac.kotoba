@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0321
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.marineaquacultureoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0321")
+  (:iri-base "https://itonami.cloud/ns/marine-aquaculture-operations#")
+
+  (class :marine-aquaculture-operations/StockRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-aquaculture-operations/DomainGovernedArtifact])
+    (:primary-key :marine-aquaculture-operations/entityId)
+    (:required [:marine-aquaculture-operations/entityId :marine-aquaculture-operations/penId :marine-aquaculture-operations/speciesCode :marine-aquaculture-operations/count :marine-aquaculture-operations/averageWeightGrams :marine-aquaculture-operations/mortalityRate :marine-aquaculture-operations/lastUpdated])
+    (:invariant "All effects must be :propose; treatment, harvest, and facility-identity modifications are unconditionally blocked.")
+    (:meaning "Governance enforcement layer that validates all operations against hard blocks and coordination-only constraints."))
+
+  (class :marine-aquaculture-operations/FacilityPen
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-aquaculture-operations/DomainGovernedArtifact])
+    (:primary-key :marine-aquaculture-operations/entityId)
+    (:required [:marine-aquaculture-operations/entityId :marine-aquaculture-operations/penLabel :marine-aquaculture-operations/capacity :marine-aquaculture-operations/waterVolumeCubicMeters :marine-aquaculture-operations/isActive :marine-aquaculture-operations/lastInspection])
+    (:invariant "Stock records are immutable once written; corrections require a new record with a supersession reference.")
+    (:meaning "Append-only store for fish stock records with growth and mortality tracking."))
+
+  (class :marine-aquaculture-operations/MaintenanceProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-aquaculture-operations/DomainGovernedArtifact])
+    (:primary-key :marine-aquaculture-operations/entityId)
+    (:required [:marine-aquaculture-operations/entityId :marine-aquaculture-operations/targetPenId :marine-aquaculture-operations/maintenanceType :marine-aquaculture-operations/urgency :marine-aquaculture-operations/estimatedCostYen :marine-aquaculture-operations/proposedDate :marine-aquaculture-operations/status])
+    (:invariant "Every pen must be registered and active before any stock, maintenance, or health operations can reference it.")
+    (:meaning "Registry of physical pens and tanks within the marine facility."))
+
+  (class :marine-aquaculture-operations/HealthConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-aquaculture-operations/DomainGovernedArtifact])
+    (:primary-key :marine-aquaculture-operations/entityId)
+    (:required [:marine-aquaculture-operations/entityId :marine-aquaculture-operations/penId :marine-aquaculture-operations/concernType :marine-aquaculture-operations/severity :marine-aquaculture-operations/affectedCount :marine-aquaculture-operations/reportedAt :marine-aquaculture-operations/escalated])
+    (:invariant "Health concerns with severity of critical or any disease-type concern must always escalate; no automated resolution is permitted.")
+    (:meaning "Automatic escalation mechanism for health concerns that routes critical findings to human operators."))
+
+  (class :marine-aquaculture-operations/SupplyOrderProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-aquaculture-operations/DomainGovernedArtifact])
+    (:primary-key :marine-aquaculture-operations/entityId)
+    (:required [:marine-aquaculture-operations/entityId :marine-aquaculture-operations/supplyCategory :marine-aquaculture-operations/itemDescription :marine-aquaculture-operations/quantity :marine-aquaculture-operations/unitCostYen :marine-aquaculture-operations/requestedBy :marine-aquaculture-operations/proposedDate])
+    (:invariant "All supply orders carry :effect :propose and require human approval before execution; no autonomous ordering is allowed.")
+    (:meaning "Coordination layer for feed and veterinary supply procurement proposals."))
+
+  (class :marine-aquaculture-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:marine-aquaculture-operations/DomainGovernedArtifact])
+    (:primary-key :marine-aquaculture-operations/entityId)
+    (:required [:marine-aquaculture-operations/entityId :marine-aquaculture-operations/operationId :marine-aquaculture-operations/actorId :marine-aquaculture-operations/effect :marine-aquaculture-operations/governorResult :marine-aquaculture-operations/blockReason :marine-aquaculture-operations/timestamp])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit record capturing every governance-checked operation in the system."))
+
+  (relation :marine-aquaculture-operations/stockRecordInPen
+    (:from :marine-aquaculture-operations/StockRecord)
+    (:to :marine-aquaculture-operations/FacilityPen)
+    (:foreign-key :marine-aquaculture-operations/entityId))
+
+  (relation :marine-aquaculture-operations/maintenanceProposalForPen
+    (:from :marine-aquaculture-operations/MaintenanceProposal)
+    (:to :marine-aquaculture-operations/FacilityPen)
+    (:foreign-key :marine-aquaculture-operations/entityId))
+
+  (relation :marine-aquaculture-operations/healthConcernInPen
+    (:from :marine-aquaculture-operations/HealthConcern)
+    (:to :marine-aquaculture-operations/FacilityPen)
+    (:foreign-key :marine-aquaculture-operations/entityId))
+
+  (relation :marine-aquaculture-operations/supplyOrderForPen
+    (:from :marine-aquaculture-operations/SupplyOrderProposal)
+    (:to :marine-aquaculture-operations/FacilityPen)
+    (:foreign-key :marine-aquaculture-operations/entityId))
+
+  (relation :marine-aquaculture-operations/auditLedgerForProposal
+    (:from :marine-aquaculture-operations/AuditLedgerEntry)
+    (:to :marine-aquaculture-operations/MaintenanceProposal)
+    (:foreign-key :marine-aquaculture-operations/entityId))
+
+  (action :marine-aquaculture-operations/log-stock-count
+    (:target :marine-aquaculture-operations/StockRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a stock record with current fish count, weight, and mortality data for a pen."))
+
+  (action :marine-aquaculture-operations/propose-maintenance
+    (:target :marine-aquaculture-operations/MaintenanceProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a new maintenance proposal for a facility pen or equipment with urgency and cost estimates."))
+
+  (action :marine-aquaculture-operations/flag-health-concern
+    (:target :marine-aquaculture-operations/HealthConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Report a disease, water-quality, or abnormal-behavior concern that automatically escalates to a human operator."))
+
+  (action :marine-aquaculture-operations/propose-supply-order
+    (:target :marine-aquaculture-operations/SupplyOrderProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a procurement proposal for feed or veterinary supplies with quantity and cost details."))
+
+  (action :marine-aquaculture-operations/record-audit-entry
+    (:target :marine-aquaculture-operations/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable audit ledger entry capturing the governor decision and effect for any operation."))
+
+)
