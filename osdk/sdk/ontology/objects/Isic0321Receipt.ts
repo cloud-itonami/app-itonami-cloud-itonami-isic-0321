@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StockRecord } from './StockRecord.js';
-import type { MaintenanceProposal } from './MaintenanceProposal.js';
-import type { HealthConcern } from './HealthConcern.js';
-import type { SupplyOrderProposal } from './SupplyOrderProposal.js';
+import type { Isic0321SchemeEntry } from './Isic0321SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,35 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FacilityPen {
+export namespace Isic0321Receipt {
   export type PropertyKeys =
-    | 'capacity'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastInspection'
-    | 'penLabel'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'waterVolumeCubicMeters';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly healthConcerns: $SingleLinkAccessor<HealthConcern>;
-    readonly maintenanceProposals: $SingleLinkAccessor<MaintenanceProposal>;
-    readonly stockRecords: $SingleLinkAccessor<StockRecord>;
-    readonly supplyOrderProposals: $SingleLinkAccessor<SupplyOrderProposal>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic0321SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Capacity'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacity: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,12 +58,6 @@ export namespace FacilityPen {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +70,39 @@ export namespace FacilityPen {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastInspection'
+     *   display name: 'ReceiptId'
      */
-    readonly lastInspection: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PenLabel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly penLabel: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,41 +118,41 @@ export namespace FacilityPen {
     /**
      *   property status: active
      *
-     *   display name: 'WaterVolumeCubicMeters'
+     *   display name: 'VerifiedAt'
      */
-    readonly waterVolumeCubicMeters: $PropType['double'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FacilityPen, FacilityPen.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic0321Receipt, Isic0321Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FacilityPen.Props = keyof FacilityPen.Props,
-  > = $Osdk.Instance<FacilityPen, OPTIONS, K>;
+    K extends keyof Isic0321Receipt.Props = keyof Isic0321Receipt.Props,
+  > = $Osdk.Instance<Isic0321Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FacilityPen.Props = keyof FacilityPen.Props,
+    K extends keyof Isic0321Receipt.Props = keyof Isic0321Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FacilityPen extends $ObjectTypeDefinition {
+export interface Isic0321Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FacilityPen';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic0321Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FacilityPen.ObjectSet;
-    props: FacilityPen.Props;
-    linksType: FacilityPen.Links;
-    strictProps: FacilityPen.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'FacilityPen';
-    description: 'A physical pen or tank within the marine aquaculture facility used for holding fish stock.';
-    displayName: 'Facility Pen';
+    objectSet: Isic0321Receipt.ObjectSet;
+    props: Isic0321Receipt.Props;
+    linksType: Isic0321Receipt.Links;
+    strictProps: Isic0321Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic0321Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-0321.';
+    displayName: 'ISIC-0321 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,27 +160,24 @@ export interface FacilityPen extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      healthConcerns: $ObjectMetadata.Link<HealthConcern, false>;
-      maintenanceProposals: $ObjectMetadata.Link<MaintenanceProposal, false>;
-      stockRecords: $ObjectMetadata.Link<StockRecord, false>;
-      supplyOrderProposals: $ObjectMetadata.Link<SupplyOrderProposal, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic0321SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Capacity'
+       *   display name: 'CanonicalTargetId'
        */
-      capacity: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,12 +193,6 @@ export interface FacilityPen extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -206,21 +205,39 @@ export interface FacilityPen extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastInspection'
+       *   display name: 'ReceiptId'
        */
-      lastInspection: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PenLabel'
+       *   display name: 'RepositoryAnchorId'
        */
-      penLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,25 +253,25 @@ export interface FacilityPen extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WaterVolumeCubicMeters'
+       *   display name: 'VerifiedAt'
        */
-      waterVolumeCubicMeters: $PropertyDef<'double', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.FacilityPen';
+    rid: 'ri.Isic0321Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FacilityPen = {
+export const Isic0321Receipt = {
   type: 'object',
-  apiName: 'FacilityPen',
+  apiName: 'Isic0321Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FacilityPen',
+    rid: 'ri.Isic0321Receipt',
   },
-} satisfies FacilityPen & { internalDoNotUseMetadata: { rid: string } } as FacilityPen;
+} satisfies Isic0321Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic0321Receipt;
